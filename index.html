@@ -1,1 +1,153 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>गुआकामोले डुअल ओएस — एक ही फ्लैश में Ubuntu + Kali</title>
+  <meta name="description" content="OnePlus 7 Pro (guacamole) — Ubuntu 26.04 और Kali GNU/Linux एक ही fastboot इमेज में, बूट मेन्यू से चुनें।">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <span class="brand-mark">G</span>
+      <span>guacamole<span class="brand-dim">/dual-os</span></span>
+    </a>
+    <nav>
+      <a href="index-en.html" class="lang">English</a>
+      <a href="#features">विशेषताएँ</a>
+      <a href="#flash">फ्लैश</a>
+      <a href="#files">फाइलें</a>
+      <a href="#notes">नोट्स</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-badge">OnePlus 7 Pro · SM8150 · mainline 6.16.0</div>
+      <h1>दो सिस्टम।<br><span class="accent">एक फ्लैश।</span></h1>
+      <p class="lead">
+        एक ही <code>linux</code> पार्टिशन इमेज जिसमें <strong>Ubuntu 26.04 LTS</strong> और
+        <strong>Kali GNU/Linux Rolling</strong> दोनों हैं। बूट होने पर वॉल्यूम Keys से अपना सिस्टम चुनें —
+        न पार्टिशन बदलना पड़ता है, न userdata मिटाना पड़ता है, न दूसरी इमेज चाहिए।
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#flash">फ्लैश गाइड ↓</a>
+        <a class="btn ghost" href="#files">फाइलें देखें</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>2</b><span>ऑपरेटिंग सिस्टम</span></div>
+        <div><b>114 GB</b><span>रॉ इमेज (31 GB उपयोग)</span></div>
+        <div><b>1</b><span>फास्टबूट कमांड</span></div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <h2>इसके अंदर क्या है</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="ico">◎</div>
+          <h3>बूट मेन्यू</h3>
+          <p>पैच किया गया initramfs दोनों roots को स्कैन करके <em>Ubuntu 26.04 LTS</em> और
+             <em>Kali GNU/Linux Rolling</em> दिखाता है। Volume&nbsp;+/− से चुनें, Power से बूट करें।</p>
+        </article>
+        <article class="card">
+          <div class="ico">⌘</div>
+          <h3>बिना बloat के Kali</h3>
+          <p>बेस Kali + GNOME, WiFi/BTZ टूल, <strong>OpenCode</strong> और Bazaar स्टोर।
+             भारी pentest बंडल (exploitdb, seclists, ghidra…) शामिल नहीं हैं।</p>
+        </article>
+        <article class="card">
+          <div class="ico">↯</div>
+          <h3>SIM / मोडेम फिक्स</h3>
+          <p><code>modem-uim-hotswap</code> हर बूट पर UIM provisioning बहाल करता है।
+             SIM detected होकर Airtel LTE (404‑98) पर register होता है।</p>
+        </article>
+        <article class="card">
+          <div class="ico">⚙</div>
+          <h3>एक ही पार्टिशन</h3>
+          <p>Ubuntu <code>/</code> पर है और Kali <code>/@kali</code> पर — वही ext4
+             <code>linux</code> पार्टिशन। डिस्क का और कुछ नहीं छुआ गया।</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="flash" class="section">
+      <h2>फ्लैश कैसे करें</h2>
+      <p class="section-intro">PC पर <code>fastboot</code> और फोन bootloader मोड में होना चाहिए।</p>
+
+      <div class="steps">
+        <div class="step">
+          <span class="num">1</span>
+          <div>
+            <h3>इमेज कॉपी करें (sparse रखें)</h3>
+            <div class="code"><code>rsync --sparse ubuntu.img user@pc:/path/to/images/</code><button class="copy">कॉपी</button></div>
+            <p class="hint">साधारण <code>cp</code> से holes भर जाते हैं और PC पर 31&nbsp;GB की जगह 114&nbsp;GB हो जाता है।</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <div>
+            <h3>Rootfs + boot फ्लैश करें</h3>
+            <div class="code"><code>fastboot flash linux ubuntu.img
+fastboot flash boot boot-kali-fixed.img
+fastboot reboot</code><button class="copy">कॉपी</button></div>
+            <p class="hint">पैच किया गया <code>boot</code> इमेज ही बूट मेन्यू में Kali जोड़ता है।</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <div>
+            <h3>अपना सिस्टम चुनें</h3>
+            <p>मेन्यू में <strong>Volume +/−</strong> दबाएँ, फिर <strong>Power</strong>।
+               10&nbsp;सेकंड बाद डिफ़ॉल्ट रूप से Ubuntu बूट होता है।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <b>वापस कैसे जाएँ:</b> अपनी पुरानी boot इमेज रख लें। स्टॉक मेन्यू पर लौटने के लिए:
+        <div class="code"><code>fastboot flash boot new-boot.img</code><button class="copy">कॉपी</button></div>
+      </div>
+    </section>
+
+    <section id="files" class="section">
+      <h2>फाइलें</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>फाइल</th><th>साइज़</th><th>क्या है</th></tr></thead>
+          <tbody>
+            <tr><td><code>ubuntu.img</code></td><td>114 GB <span class="dim">(31 GB उपयोग)</span></td><td><code>fastboot flash linux</code> के लिए डुअल rootfs</td></tr>
+            <tr><td><code>boot-kali-fixed.img</code></td><td>25 MB</td><td>पैच किया गया ramdisk — डुअल बूट मेन्यू</td></tr>
+            <tr><td><code>new-boot.img</code></td><td>25 MB</td><td>मूल boot इमेज (वापस लौटने के लिए)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">फोन पर पाथ: <code>/home/user/Downloads/ubuntu.img</code> और
+         <code>/home/user/Downloads/pan/boot-kali-fixed.img</code>।</p>
+    </section>
+
+    <section id="notes" class="section">
+      <h2>जानकारी और सीमाएँ</h2>
+      <ul class="notes">
+        <li><b>मोबाइल डेटा:</b> 6.16.0-sm8150 kernel में <code>rmnet_ipa0</code> खोलने पर
+            <code>gsi_channel_start → ipa_open</code> में Oops आता है। WiFi चलता है;
+            LTE डेटा के लिए पैच वाला kernel चाहिए।</li>
+        <li><b>ब्लूटूथ:</b> WCN3998 को <code>qca/crbtfw21.tlv</code> + <code>qca/crnv21.bin</code>
+            firmware चाहिए — दोनों शामिल हैं।</li>
+        <li><b>स्वैप:</b> इमेज छोटी रखने के लिए 17&nbsp;GB का swapfile हटाया गया है। RAM 7&nbsp;GB है।</li>
+        <li><b>सत्र:</b> OpenCode का session database Kali में कॉपी किया गया है, तो वही चैट वहाँ भी खुलती है।</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    गुआकामोले mainline kernel पर बना · Ubuntu 26.04 + Kali Rolling · एक फ्लैश, दो सिस्टम।
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
 
