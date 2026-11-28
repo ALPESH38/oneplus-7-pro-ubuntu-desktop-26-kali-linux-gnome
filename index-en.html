@@ -1,1 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guacamole Dual OS — Ubuntu + Kali in one flash</title>
+  <meta name="description" content="OnePlus 7 Pro (guacamole) — single fastboot image with Ubuntu 26.04 and Kali GNU/Linux, selectable from the boot menu.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow"></div>
 
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <span class="brand-mark">G</span>
+      <span>guacamole<span class="brand-dim">/dual-os</span></span>
+    </a>
+    <nav>
+      <a href="index.html" class="lang">हिन्दी</a>
+      <a href="#features">Features</a>
+      <a href="#flash">Flash</a>
+      <a href="#files">Files</a>
+      <a href="#notes">Notes</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-badge">OnePlus 7 Pro · SM8150 · mainline 6.16.0</div>
+      <h1>Two systems.<br><span class="accent">One flash.</span></h1>
+      <p class="lead">
+        A single <code>linux</code> partition image containing <strong>Ubuntu 26.04 LTS</strong> and
+        <strong>Kali GNU/Linux Rolling</strong>. Pick your OS at boot with the volume keys — no
+        repartitioning, no userdata wipe, no second image.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#flash">Flash guide ↓</a>
+        <a class="btn ghost" href="#files">Download files</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>2</b><span>operating systems</span></div>
+        <div><b>114 GB</b><span>raw image (31 GB used)</span></div>
+        <div><b>1</b><span>fastboot command</span></div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <h2>What's inside</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="ico">◎</div>
+          <h3>Boot menu</h3>
+          <p>The patched initramfs scans both roots and shows <em>Ubuntu 26.04 LTS</em> and
+             <em>Kali GNU/Linux Rolling</em>. Volume&nbsp;+/− to select, Power to boot.</p>
+        </article>
+        <article class="card">
+          <div class="ico">⌘</div>
+          <h3>Kali, without the bloat</h3>
+          <p>Base Kali + GNOME, Wi‑Fi/BT tooling, <strong>OpenCode</strong> and Bazaar store.
+             Heavy pentest bundles (exploitdb, seclists, ghidra…) are left out.</p>
+        </article>
+        <article class="card">
+          <div class="ico">↯</div>
+          <h3>SIM / modem fix</h3>
+          <p><code>modem-uim-hotswap</code> restores UIM provisioning on every boot.
+             SIM is detected and registers on Airtel LTE (404‑98).</p>
+        </article>
+        <article class="card">
+          <div class="ico">⚙</div>
+          <h3>One partition</h3>
+          <p>Ubuntu lives at <code>/</code>, Kali at <code>/@kali</code> on the same ext4
+             <code>linux</code> partition. Nothing else on the disk is touched.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="flash" class="section">
+      <h2>Flash it</h2>
+      <p class="section-intro">From a PC with <code>fastboot</code> and the phone in bootloader mode.</p>
+
+      <div class="steps">
+        <div class="step">
+          <span class="num">1</span>
+          <div>
+            <h3>Copy the image (keep it sparse)</h3>
+            <div class="code"><code>rsync --sparse ubuntu.img user@pc:/path/to/images/</code><button class="copy">Copy</button></div>
+            <p class="hint">A plain <code>cp</code> fills the holes and turns 31&nbsp;GB into 114&nbsp;GB on the PC.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <div>
+            <h3>Flash rootfs + boot</h3>
+            <div class="code"><code>fastboot flash linux ubuntu.img
+fastboot flash boot boot-kali-fixed.img
+fastboot reboot</code><button class="copy">Copy</button></div>
+            <p class="hint">The patched <code>boot</code> image is what adds Kali to the boot menu.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <div>
+            <h3>Pick your system</h3>
+            <p>At the menu use <strong>Volume +/−</strong>, then <strong>Power</strong>.
+               Default (after 10&nbsp;s) is Ubuntu.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <b>Rollback:</b> keep your original boot image. To go back to the stock menu alone:
+        <div class="code"><code>fastboot flash boot new-boot.img</code><button class="copy">Copy</button></div>
+      </div>
+    </section>
+
+    <section id="files" class="section">
+      <h2>Files</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Size</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td><code>ubuntu.img</code></td><td>114 GB <span class="dim">(31 GB used)</span></td><td>Dual rootfs for <code>fastboot flash linux</code></td></tr>
+            <tr><td><code>boot-kali-fixed.img</code></td><td>25 MB</td><td>Patched ramdisk — dual boot menu</td></tr>
+            <tr><td><code>new-boot.img</code></td><td>25 MB</td><td>Original boot image (rollback)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Paths on the device: <code>/home/user/Downloads/ubuntu.img</code> and
+         <code>/home/user/Downloads/pan/boot-kali-fixed.img</code>.</p>
+    </section>
+
+    <section id="notes" class="section">
+      <h2>Known notes</h2>
+      <ul class="notes">
+        <li><b>Mobile data:</b> the 6.16.0-sm8150 kernel Oopses in <code>gsi_channel_start → ipa_open</code>
+            when <code>rmnet_ipa0</code> is opened. Wi‑Fi works; LTE data needs a patched kernel.</li>
+        <li><b>Bluetooth:</b> WCN3998 needs <code>qca/crbtfw21.tlv</code> + <code>qca/crnv21.bin</code>
+            in firmware; both are included.</li>
+        <li><b>Swap:</b> the 17&nbsp;GB swapfile was removed from the image to keep it small. RAM is 7&nbsp;GB.</li>
+        <li><b>Session continuity:</b> the OpenCode session database was copied into Kali, so the same chat opens there.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    Built on the guacamole mainline kernel · Ubuntu 26.04 + Kali Rolling · one flash, two systems.
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
